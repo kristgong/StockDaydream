@@ -356,15 +356,15 @@
       .curve-svg { display: none; }
 
       .th-month  { width: 36px; }
-      .th-stock  { width: 130px; }
 
       .row-month { width: 36px; font-size: 11px; }
 
       .row-stock {
-        width: 130px;
-        gap: 5px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
       }
-      .row-stock-name { font-size: 12px; max-width: 88px; }
+      .row-stock-name { font-size: 12px; white-space: normal; overflow: visible; text-overflow: unset; }
       .row-stock-ticker { font-size: 8px; }
 
       .row-wealth-number { font-size: 12px; }
