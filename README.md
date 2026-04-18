@@ -3,7 +3,7 @@
 “这个结果几乎不会发生。
 但真正稀缺的，是看清它为什么发生过。”
 
-Live → kristgong.github.io/StockDaydream￼
+Live → https://kristgong.github.io/StockDaydream/
 
 ⸻
 
