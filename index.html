@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>股票白日梦 · Stock Daydream</title>
+  <meta name="description" content="如果每个月都能买到涨幅最大的股票，你的财富会变成多少？">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* =============================================
+       RESET & BASE
+    ============================================= */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #F4F7FC;
+      --white: #ffffff;
+      --blue: #0066cc;
+      --blue-light: rgba(0, 102, 204, 0.1);
+      --blue-curve: #2D5BFF;
+      --text: #1d1d1f;
+      --muted: #86868b;
+      --gray: #666666;
+      --border: rgba(0, 0, 0, 0.07);
+      --row-hover: rgba(255, 255, 255, 0.75);
+      --divider: #d2d2d7;
+      --table-header: #9ca3af;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* =============================================
+       LAYOUT — DESKTOP
+    ============================================= */
+    .app {
+      width: 100%;
+      max-width: 1440px;
+      display: flex;
+      gap: 5rem;
+      align-items: center;
+      height: calc(100vh - 4rem);
+    }
+
+    .left {
+      width: 34%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .hook-title {
+      font-size: clamp(1.8rem, 2.8vw, 2.8rem);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.6;
+      letter-spacing: 0.04em;
+      text-align: justify;
+      text-align-last: left;
+    }
+
+    .inline-input-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      border-bottom: 3px solid rgba(0, 102, 204, 0.3);
+      padding: 0 4px 3px;
+      margin: 0 2px;
+      transition: border-color 0.2s;
+    }
+    .inline-input-wrap:focus-within { border-color: var(--blue); }
+
+    .currency-symbol {
+      color: var(--blue);
+      font-size: clamp(1.2rem, 1.8vw, 2rem);
+      margin-right: 2px;
+      font-weight: 700;
+      position: relative; top: 2px;
+    }
+
+    #principalInput {
+      background: transparent;
+      color: var(--blue);
+      font-weight: 700;
+      font-size: clamp(1.8rem, 2.5vw, 3rem);
+      border: none;
+      outline: none;
+      text-align: center;
+      min-width: 60px;
+      font-family: inherit;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .wealth-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 1.25rem;
+      line-height: 1;
+    }
+
+    .wealth-currency {
+      font-size: clamp(1.5rem, 2.2vw, 2.5rem);
+      color: var(--muted);
+      font-weight: 500;
+      position: relative; top: -4px;
+    }
+
+    .wealth-number {
+      font-size: clamp(2.8rem, 4.5vw, 5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .roi-pill { display: flex; align-items: center; gap: 10px; }
+
+    .roi-badge {
+      background: var(--blue-light);
+      color: var(--blue);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: clamp(0.9rem, 1.3vw, 1.2rem);
+    }
+
+    .roi-label { color: var(--muted); font-weight: 500; font-size: 14px; }
+
+    .philosophy {
+      border-left: 3px solid var(--divider);
+      padding: 4px 0 4px 20px;
+    }
+
+    .philosophy p { color: var(--gray); font-size: 14px; line-height: 1.7; }
+
+    .right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-height: 720px;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      color: var(--table-header);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 0 8px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .th-month  { width: 44px; flex-shrink: 0; }
+    .th-stock  { flex: 1; }
+    .th-wealth { width: 150px; text-align: right; flex-shrink: 0; }
+
+    .table-body { flex: 1; position: relative; overflow: hidden; }
+
+    .curve-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .rows {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      padding: 4px 0;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      padding: 5px 8px;
+      border-radius: 10px;
+      cursor: default;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+    .row:hover { background: var(--row-hover); }
+
+    .row-month {
+      color: var(--table-header);
+      font-weight: 800;
+      font-size: 12px;
+      width: 44px;
+      flex-shrink: 0;
+      transition: color 0.15s;
+    }
+    .row:hover .row-month { color: var(--blue); }
+
+    .row-stock {
+      flex: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .row-stock-name {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .row-stock-ticker {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--table-header);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .row-wealth { width: 150px; text-align: right; flex-shrink: 0; }
+    .row-wealth-number {
+      font-weight: 800;
+      font-size: clamp(13px, 1.2vw, 16px);
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .row-wealth-currency {
+      font-size: 9px;
+      color: var(--table-header);
+      font-weight: 400;
+      margin-right: 1px;
+    }
+    .row-wealth-roi {
+      color: var(--blue);
+      font-size: 9px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .card-footer {
+      padding: 8px 0 0;
+      border-top: 1px solid rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      opacity: 0.5;
+      flex-shrink: 0;
+      margin-top: 8px;
+    }
+    .card-footer svg { width: 14px; height: 14px; stroke: #6b7280; fill: none; stroke-width: 2.5; }
+    .card-footer span { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #6b7280; }
+
+    @keyframes fadeInRight {
+      from { opacity: 0; transform: translateX(10px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* =============================================
+       MOBILE (≤ 500px — iPhone 17 Pro Max 等)
+    ============================================= */
+    @media (max-width: 500px) {
+      html, body { height: auto; overflow: auto; }
+
+      body {
+        align-items: flex-start;
+        padding: 1.25rem 1rem 2rem;
+      }
+
+      .app {
+        flex-direction: column;
+        gap: 2rem;
+        height: auto;
+        align-items: stretch;
+      }
+
+      .left {
+        width: 100%;
+        gap: 1.5rem;
+      }
+
+      .hook-title {
+        font-size: 1.6rem;
+        letter-spacing: 0.02em;
+      }
+
+      #principalInput {
+        font-size: 1.6rem;
+      }
+
+      .currency-symbol {
+        font-size: 1.1rem;
+      }
+
+      .wealth-number {
+        font-size: 3rem;
+      }
+
+      .philosophy { display: none; }
+
+      .right {
+        height: auto;
+        max-height: none;
+      }
+
+      .table-body {
+        overflow: visible;
+        height: auto;
+      }
+
+      .rows {
+        height: auto;
+        justify-content: flex-start;
+        gap: 2px;
+      }
+
+      .curve-svg { display: none; }
+
+      .th-month  { width: 36px; }
+      .th-stock  { width: 130px; }
+
+      .row-month { width: 36px; font-size: 11px; }
+
+      .row-stock {
+        width: 130px;
+        gap: 5px;
+      }
+      .row-stock-name { font-size: 12px; max-width: 88px; }
+      .row-stock-ticker { font-size: 8px; }
+
+      .row-wealth-number { font-size: 12px; }
+      .row-wealth-roi    { font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div class="left">
+    <div>
+      <div class="eyebrow">The Setup</div>
+      <h1 class="hook-title">
+        如&ensp;果&ensp;在&ensp;年&ensp;初&ensp;投&ensp;入
+        <span class="inline-input-wrap">
+          <span class="currency-symbol">¥</span>
+          <input id="principalInput" type="text" value="10,000" placeholder="0" autocomplete="off">
+        </span>
+        ，每&ensp;个&ensp;月&ensp;都&ensp;买&ensp;到&ensp;一&ensp;只&ensp;很&ensp;牛&ensp;的&ensp;股&ensp;票。
+      </h1>
+    </div>
+
+    <div>
+      <div class="section-label">Final Wealth</div>
+      <div class="wealth-amount">
+        <span class="wealth-currency">¥</span>
+        <span class="wealth-number" id="wealthNumber">--</span>
+      </div>
+      <div class="roi-pill">
+        <span class="roi-badge" id="roiBadge">+0%</span>
+        <span class="roi-label">累计回报率</span>
+      </div>
+    </div>
+
+    <div class="philosophy">
+      <p>获取这个数字的概率在物理世界接近于零。如果你习惯于这种"寻找彩票"思维，你将终身被波动率困住。</p>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="table-header">
+      <div class="th-month">时间</div>
+      <div class="th-stock">标的资产</div>
+      <div class="th-wealth">总资产</div>
+    </div>
+
+    <div class="table-body">
+      <svg class="curve-svg" id="curveSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="fillGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"   stop-color="#2D5BFF" stop-opacity="0.08"/>
+            <stop offset="100%" stop-color="#2D5BFF" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path id="curveFill" fill="url(#fillGradient)"/>
+        <path id="curveGlow" fill="none" stroke="#2D5BFF" stroke-opacity="0.12" stroke-width="20" stroke-linecap="round"/>
+        <path id="curveLine" fill="none" stroke="#2D5BFF" stroke-opacity="0.35" stroke-width="5"  stroke-linecap="round"/>
+      </svg>
+      <div class="rows" id="stockRows"></div>
+    </div>
+
+    <div class="card-footer">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Stock Daydream</span>
+      <span style="margin-left:12px;opacity:0.6;letter-spacing:0.05em">kristgong@163.com</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =============================================
+  // 1. SUPABASE 配置
+  // =============================================
+  const SUPABASE_URL = 'https://kkqhhjgfmbzaouayfpot.supabase.co'; 
+  const SUPABASE_KEY = 'sb_publishable_NJb6L6Zm0lD9CZc3lW0wTQ_1xnGwpW9';
+
+  let STOCKS_DISPLAY = [];
+  let STOCKS_CHRONO = [];
+  let principal = 10000;
+
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+
+  // =============================================
+  // 2. 数据获取与计算
+  // =============================================
+  async function fetchStockData() {
+    try {
+      // 按照 ID 倒序排列，确保展示时 12月在顶部
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/stock_picks?select=*&order=id.desc`, {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      const data = await response.json();
+      if (!data || data.length === 0) throw new Error("No data found");
+      
+      STOCKS_DISPLAY = data;
+      // 正序排列用于财富累积计算
+      STOCKS_CHRONO = [...STOCKS_DISPLAY].reverse();
+      render();
+    } catch (e) {
+      console.error("Fetch error:", e);
+      document.getElementById('stockRows').innerHTML = '<div style="text-align:center;padding:20px;color:#86868b">数据加载中...请确保 Supabase 中已录入数据并开启了 RLS Policy。</div>';
+    }
+  }
+
+  function computeWealth() {
+    let w = principal;
+    return STOCKS_CHRONO.map(s => { w = w * s.mult; return Math.round(w); });
+  }
+
+  function buildCurve(wealthArr) {
+    if(!wealthArr.length) return;
+    const SVG_W = 1000, SVG_H = 1000;
+    const PAD_L = 40, PAD_R = 40, PAD_T = 60, PAD_B = 60;
+    const allWealth = [principal, ...wealthArr];
+    const n = allWealth.length;
+    const logMin = Math.log(Math.min(...allWealth));
+    const logMax = Math.log(Math.max(...allWealth));
+    const logRange = logMax - logMin || 1;
+
+    const pts = allWealth.map((w, i) => ({
+      x: PAD_L + (i / (n - 1)) * (SVG_W - PAD_L - PAD_R),
+      y: SVG_H - PAD_B - ((Math.log(w) - logMin) / logRange) * (SVG_H - PAD_T - PAD_B),
+    }));
+
+    let d = `M ${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1], c = pts[i];
+      const cpx = p.x + (c.x - p.x) * 0.5;
+      d += ` C ${cpx} ${p.y}, ${cpx} ${c.y}, ${c.x} ${c.y}`;
+    }
+    const last = pts[pts.length - 1], first = pts[0];
+    const fillD = `${d} L ${last.x} ${SVG_H - PAD_B} L ${first.x} ${SVG_H - PAD_B} Z`;
+
+    document.getElementById('curveLine').setAttribute('d', d);
+    document.getElementById('curveGlow').setAttribute('d', d);
+    document.getElementById('curveFill').setAttribute('d', fillD);
+  }
+
+  function render() {
+    if(!STOCKS_DISPLAY.length) return;
+    const wealthArr = computeWealth();
+    const final = wealthArr[wealthArr.length - 1];
+    const roiPct = principal === 0 ? 0 : Math.round(((final - principal) / principal) * 100);
+
+    document.getElementById('wealthNumber').textContent = fmt(final);
+    document.getElementById('roiBadge').textContent = `+${roiPct.toLocaleString()}%`;
+
+    buildCurve(wealthArr);
+
+    const wMap = {};
+    STOCKS_CHRONO.forEach((s, i) => { wMap[s.month] = wealthArr[i]; });
+
+    document.getElementById('stockRows').innerHTML = STOCKS_DISPLAY.map((s, i) => {
+      const w = wMap[s.month];
+      const roiDisp = Math.round((s.mult - 1) * 100);
+      return `
+        <div class="row" style="animation:fadeInRight .35s ease both;animation-delay:${i * 0.025}s">
+          <div class="row-month">${s.month}</div>
+          <div class="row-stock">
+            <span class="row-stock-name">${s.name}</span>
+            <span class="row-stock-ticker">${s.ticker}</span>
+          </div>
+          <div class="row-wealth">
+            <div class="row-wealth-number"><span class="row-wealth-currency">¥</span>${fmt(w)}</div>
+            <div class="row-wealth-roi">+${roiDisp}% 涨幅</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // =============================================
+  // 3. 用户输入处理
+  // =============================================
+  function parsePrincipal(val) {
+    let s = val.replace(/,/g, '').toLowerCase();
+    let multiplier = 1;
+    if (s.endsWith('k')) { multiplier = 1000; s = s.slice(0, -1); }
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : Math.round(n * multiplier);
+  }
+
+  function formatInputDisplay(n) {
+    if (n >= 100000) return (n / 1000) + 'k';
+    return n.toLocaleString('en-US');
+  }
+
+  const inputEl = document.getElementById('principalInput');
+
+  function syncInputWidth() { inputEl.style.width = Math.max(String(inputEl.value).length, 4) + 'ch'; }
+
+  inputEl.addEventListener('input', () => {
+    principal = parsePrincipal(inputEl.value) || 10000;
+    syncInputWidth();
+    render();
+  });
+
+  inputEl.addEventListener('blur', () => {
+    inputEl.value = formatInputDisplay(principal);
+    syncInputWidth();
+  });
+
+  // 初始化加载
+  syncInputWidth();
+  fetchStockData();
+</script>
+</body>
+</html>
